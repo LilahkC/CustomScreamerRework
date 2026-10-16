@@ -2,7 +2,10 @@
 
 ## TODO
 
-* Add gifs
-* Twitch integration (WIP)
-* Update how an image is displayed
+
+
+* Create Settings and Game Window
+* ImGUI window
+* Load base or saved folder at the start (Image and Sound)
+* Add Image
 

@@ -1,4 +1,5 @@
-﻿using System.Runtime.InteropServices;
+﻿using System.Numerics;
+using System.Runtime.InteropServices;
 using SDL3;
 
 namespace CustomScreamerRework;
@@ -37,6 +38,32 @@ public sealed class Window : IDisposable
         set => SDL.SetWindowResizable(Handle, value);
     }
 
+    public bool SetBordered
+    {
+        set => SDL.SetWindowBordered(Handle, value);
+    }
+
+    public bool SetFullscreen
+    {
+        set
+        {
+            if(RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                SDL.SetWindowFullscreenMode(Handle, nint.Zero);
+                
+            SDL.SetWindowFullscreen(Handle, value);
+        }
+    }
+    
+    public bool AlwaysOnTop
+    {
+        set => SDL.SetWindowAlwaysOnTop(Handle, value);
+    }
+
+    public bool ShowWindow
+    {
+        set => _ = value ? SDL.ShowWindow(Handle) : SDL.HideWindow(Handle);
+    }
+
     public int Width
     {
         get
@@ -57,6 +84,17 @@ public sealed class Window : IDisposable
         }
         
         set => SDL.SetWindowSize(Handle, Width, value);
+    }
+
+    public Vector2 WindowSize
+    {
+        get
+        {
+            SDL.GetWindowSize(Handle, out int w, out int h);
+            return new(w, h);
+        }
+        
+        set => SDL.SetWindowSize(Handle, (int)value.X, (int)value.Y);
     }
 
     public void PollEvents()

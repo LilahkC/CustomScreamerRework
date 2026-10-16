@@ -7,7 +7,7 @@ public class Application
     public static Application Instance { get; private set; }
     private Window Window;
 
-    private const string WindowTitle = "CustomScreamer";
+    private const string WindowTitle = "CustomScreamerReworked Settings";
     private const int BaseWindowWidth = 1280;
     private const int BaseWindowHeight = 720;
 
