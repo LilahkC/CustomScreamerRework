@@ -12,7 +12,7 @@
         public static bool IsUnix => OS != Platform.Windows;
         public static bool IsDesktop => OS == Platform.Linux || OS == Platform.macOS || OS == Platform.Windows;
         public static bool IsApple => OS == Platform.macOS;
-        
+        public static bool IsLinux => OS == Platform.Linux;
         public static bool IsWindows => OS == Platform.Windows;
 
         static RuntimeInfo()

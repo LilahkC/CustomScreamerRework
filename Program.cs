@@ -1,1 +1,3 @@
-﻿new Application().Run();
+﻿using CustomScreamerRework.Screamer;
+
+new Application().Run();
