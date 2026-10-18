@@ -18,6 +18,8 @@ public class Application
     private const int SettingsBaseWindowHeight = 720;
 
     public readonly ImGuiScreamer ImGuiRenderer;
+    private TrayMenu tray;
+    
     public bool Running { get; private set; }
 
     public Application()
@@ -34,7 +36,7 @@ public class Application
         if (!SDL.Init(SDL.InitFlags.Video))
             throw new InvalidOperationException($"SDL.Init failed: {SDL.GetError()}");
         
-        TrayMenu tray = new();
+        tray = new();
         
         SettingsWindow = new(SettingsWindowTitle, SettingsBaseWindowWidth, SettingsBaseWindowHeight);
         SettingsWindow.FileDrop += (_, args) => Folders.SetUserFolder(args);
