@@ -24,11 +24,15 @@ public class ImGuiScreamer : IDisposable
     
     public void ProcessEvent(SDL.Event e) => Platform.ProcessEvent(e);
     public event EventHandler? OpenFolderDialogRequested;
-    
+    public event EventHandler? OpenPlayWindowRequested;
+
     ~ImGuiScreamer() => Dispose();
     
     public ImGuiScreamer(nint sdlWindowHandle, nint sdlRenderer)
     {
+        IntPtr context = ImGui.CreateContext();
+        ImGui.SetCurrentContext(context);
+
         Platform = new(sdlWindowHandle, sdlRenderer);
         Renderer = new(sdlRenderer);
     }
@@ -55,7 +59,10 @@ public class ImGuiScreamer : IDisposable
 
         if (ImGui.Begin("ImGUI", Flags))
         {
-            if (ImGui.Button("Play"));
+            if (ImGui.Button("Play"))
+            {
+                OpenPlayWindowRequested?.Invoke(this, EventArgs.Empty);
+            }
 
             ImGui.NewLine();
             if (ImGui.Button("Choose Screamer Folder"))

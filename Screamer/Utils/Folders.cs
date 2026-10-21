@@ -22,26 +22,39 @@ public static class Folders
     private static string RandomFolder(string path) => Directory.GetDirectories(path)[Random.Next(GetSubFolders(path).Length)];
     public static void SetRandomFolder() => CurrentRandomFolder = RandomFolder(UserSelectedFolder);
     public static string GetFolderName(string path, bool lowercase) => lowercase ? new DirectoryInfo(path).Name.ToLower() : new DirectoryInfo(path).Name;
-    
-    private static readonly Random Random = new();
-    
-    public static string[] GetSubDirectories()
-    {
-        string folder = UserSelectedFolder;
 
-        string[] subDirectories = MultipleSubFolders(folder) ? GetSubFolders(folder) : [folder];
-        
+    private static readonly Random Random = new();
+
+    public static string[] GetSubDirectories(string path)
+    {
+        string[] subDirectories = MultipleSubFolders(path) ? GetSubFolders(path) : [path];
+
         for(int i = 0; i < subDirectories.Length; i++)
             subDirectories[i] = GetFolderName(subDirectories[i], true);
-        
+
         return subDirectories;
     }
-    
-    public static string GetSubDirectoriesText()
+
+    public static string GetSubDirectoriesText(string path)
     {
-        string[] subDirectories = GetSubDirectories();
+        string[] subDirectories = GetSubDirectories(path);
         string subDirectoriesText = string.Join(", !", subDirectories);
-        
+
         return subDirectoriesText;
+    }
+
+    public static string[] GetSubFiles(string path)
+    {
+        if (File.Exists(path))
+            return [path];
+
+        EnumerationOptions options = new()
+        {
+            RecurseSubdirectories = true,
+            MaxRecursionDepth = 3,
+            IgnoreInaccessible = true
+        };
+
+        return Directory.GetFiles(path, "*", options);
     }
 }

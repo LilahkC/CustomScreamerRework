@@ -8,6 +8,9 @@ public class TrayMenu : IDisposable
     public nint Tray { get; private set; }
 
     private static readonly SDL.TrayCallback BootCallback = LaunchOnBoot.SetStartup;
+    public static event EventHandler? ShowSettingsWindow;
+    private static readonly SDL.TrayCallback SettingsCallback = ShowSettings;
+
     private static readonly SDL.TrayCallback QuitCallback = OnQuit;
     
     public TrayMenu()
@@ -24,6 +27,11 @@ public class TrayMenu : IDisposable
         if (menu == nint.Zero)
             throw new InvalidOperationException($"SDL.CreateTrayMenu failed: {SDL.GetError()}");
 
+        nint settings = SDL.InsertTrayEntryAt(menu, -1, "Show Settings", SDL.TrayEntryFlags.Button);
+        if (settings == nint.Zero)
+            throw new InvalidOperationException($"InsertTrayEntryAt failed: {SDL.GetError()}");
+        SDL.SetTrayEntryCallback(settings, SettingsCallback, nint.Zero);
+
         nint boot = SDL.InsertTrayEntryAt(menu, -1, "Launch at boot", SDL.TrayEntryFlags.CheckBox);
         if (boot == nint.Zero)
             throw new InvalidOperationException($"InsertTrayEntryAt failed: {SDL.GetError()}");
@@ -34,6 +42,11 @@ public class TrayMenu : IDisposable
         if (quit == nint.Zero)
             throw new InvalidOperationException($"InsertTrayEntryAt failed: {SDL.GetError()}");
         SDL.SetTrayEntryCallback(quit, QuitCallback, nint.Zero);
+    }
+
+    private static void ShowSettings(nint userdata, nint entry)
+    {
+        ShowSettingsWindow?.Invoke(null, EventArgs.Empty);
     }
 
     private static void OnQuit(nint userdata, nint entry)
@@ -47,12 +60,12 @@ public class TrayMenu : IDisposable
 
     public void Dispose()
     {
-        if (Tray == nint.Zero) 
+        if (Tray == nint.Zero)
             return;
-        
+
         SDL.DestroyTray(Tray);
         Tray = nint.Zero;
-        
+
         GC.SuppressFinalize(this);
     }
 }
