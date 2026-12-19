@@ -12,13 +12,13 @@ public abstract class MediaLibrary : IDisposable
 
     public bool LoadFromFolder(string folderPath)
     {
+        FreeMediaList();
+
         if (!Directory.Exists(folderPath))
         {
             Console.WriteLine($"Folder not found: '{folderPath}'");
             return false;
         }
-
-        FreeMediaList();
 
         string[] files = Folders.GetSubFiles(folderPath);
         Console.WriteLine($"Loading {GetType().Name} from '{folderPath}' ({files.Length} files found)");
