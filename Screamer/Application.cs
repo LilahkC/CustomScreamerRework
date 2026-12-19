@@ -19,11 +19,14 @@ public class Application
     public Window? PlayWindow;
 
     public readonly ImageLibrary ImageManager;
+    public readonly SoundLibrary SoundManager;
 
     public ImGuiScreamer? ImGuiRenderer;
     private TrayMenu tray;
 
     public bool Running { get; private set; }
+
+    public nint mixer;
 
     private bool playWindowRequested;
     private bool settingsWindowRequested;
@@ -39,12 +42,16 @@ public class Application
         Instance = this;
         Console.WriteLine($"Starting {nameof(Application)} instance...");
 
-        if (!SDL.Init(SDL.InitFlags.Video))
+        if (!SDL.Init(SDL.InitFlags.Video | SDL.InitFlags.Audio))
             throw new InvalidOperationException($"SDL.Init failed: {SDL.GetError()}");
 
         tray = new();
         TrayMenu.ShowSettingsWindow += (_, _) => RequestSettingsWindow();
 
+        Mixer.Init();
+        mixer = Mixer.CreateMixerDevice(SDL.AudioDeviceDefaultPlayback, nint.Zero);
+
+        SoundManager = new(Folders.UserSelectedFolder, mixer);
         ImageManager = new(Folders.UserSelectedFolder);
 
         CreateSettingsWindow(SettingsWindowTitle, SettingsBaseWindowWidth, SettingsBaseWindowHeight);
@@ -93,6 +100,11 @@ public class Application
         DestroyPlayWindow();
 
         ImageManager.Dispose();
+        SoundManager.Dispose();
+
+        Mixer.DestroyMixer(mixer);
+        Mixer.Quit();
+
         SDL.Quit();
     }
 
@@ -148,6 +160,16 @@ public class Application
         CreateSettingsWindow(SettingsWindowTitle, SettingsBaseWindowWidth, SettingsBaseWindowHeight);
     }
 
+    private void Event(string path)
+    {
+        Folders.SetUserFolder(path);
+
+        if(ImageManager.LoadFromFolder(path) && SoundManager.LoadFromFolder(path))
+            ImGuiScreamer.ShowConfirmation(ImGuiScreamer.Section.Application, $"Successfully loaded folder: {Folders.GetFolderName(path, false)}", Color.Green);
+
+        ImGuiScreamer.ShowConfirmation(ImGuiScreamer.Section.Application, $"Error loading folder: {Folders.GetFolderName(path, false)}", Color.Red);
+    }
+
     public void CreateSettingsWindow(string title, int windowWidth, int windowHeight)
     {
         SettingsWindow = new(title, windowWidth, windowHeight);
@@ -159,14 +181,12 @@ public class Application
 
         SettingsWindow.FileDrop += (_, args) =>
         {
-            Folders.SetUserFolder(args);
-            ImageManager.LoadImagesFromFolder(args);
+            Event(args);
         };
 
         SettingsWindow.FolderSelected += (_, path) =>
         {
-            ImageManager.LoadImagesFromFolder(path);
-            ImGuiScreamer.ShowConfirmation(ImGuiScreamer.Section.Application, $"Successfully loaded folder: {Folders.GetFolderName(path, false)}", Color.Green);
+            Event(path);
         };
 
         SettingsWindow.FolderDialogCanceled += (_, _) =>
